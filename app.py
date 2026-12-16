@@ -194,16 +194,27 @@ HTML = """
       display: block;
     }
 
-    .redirect-note {
+    .exit-overlay {
+      position: fixed;
+      inset: 0;
       display: none;
-      margin-top: 16px;
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 14px;
-      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 20;
     }
 
-    .redirect-note.show {
-      display: block;
+    .exit-overlay.show {
+      display: flex;
+    }
+
+    .exit-help {
+      display: none;
+      margin-top: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.75);
     }
 
 
@@ -283,7 +294,7 @@ HTML = """
   <div class="overlay"></div>
 
   <div class="cards">
-    <a class="exclusive-link" id="exclusiveLink" href="#" data-url="https://onlyfans.com/exeof" aria-label="Open exclusive content">
+    <a class="exclusive-link" id="exclusiveLink" href="#" aria-label="Open exclusive content">
       <div class="icon">
         <!-- Change this logo by replacing static/logo.png -->
         <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Exclusive content logo">
@@ -309,7 +320,15 @@ HTML = """
         <button class="modal-button no-button" id="noButton" type="button">No</button>
       </div>
       <div class="age-warning" id="ageWarning">You must be 18 or older to continue.</div>
-      <div class="redirect-note" id="redirectNote">Opening in your browser...</div>
+    </div>
+  </div>
+
+  <div class="exit-overlay" id="exitOverlay" role="dialog" aria-modal="true" aria-labelledby="exitText">
+    <div class="modal-card">
+      <div class="modal-title">Almost there</div>
+      <p class="modal-text" id="exitText">Opening in your external browser...</p>
+      <button class="modal-button yes-button" id="retryButton" type="button" style="display: none;">Open in browser</button>
+      <p class="exit-help" id="exitHelp">Automatic redirect failed. Tap the menu at the top of the app, then choose "Open in browser" to continue.</p>
     </div>
   </div>
 
@@ -317,11 +336,14 @@ HTML = """
     const exclusiveLink = document.getElementById('exclusiveLink');
     const ageModal = document.getElementById('ageModal');
     const ageWarning = document.getElementById('ageWarning');
-    const redirectNote = document.getElementById('redirectNote');
     const yesButton = document.getElementById('yesButton');
     const noButton = document.getElementById('noButton');
+    const exitOverlay = document.getElementById('exitOverlay');
+    const exitText = document.getElementById('exitText');
+    const exitHelp = document.getElementById('exitHelp');
+    const retryButton = document.getElementById('retryButton');
 
-    // URL final de OnlyFans (cámbiala aquí si algún día cambia)
+    // URL final (cámbiala aquí si algún día cambia)
     const ONLYFANS_URL = 'https://onlyfans.com/exeof';
 
     function detectInAppBrowser() {
@@ -333,57 +355,64 @@ HTML = """
       return '';
     }
 
-    // Abre el link en el navegador REAL del teléfono (no en el interno de Instagram)
-    function openExternal(url) {
+    // Abre el link SOLO en el navegador externo del teléfono.
+    // Dentro de Instagram el link NUNCA se abre en el navegador interno.
+    function openOnlyInExternalBrowser(url) {
       const ua = navigator.userAgent || '';
       const isAndroid = /Android/i.test(ua);
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
       const inApp = detectInAppBrowser();
 
-      function fallback() {
-        // Si no se pudo salir de la app, abre el link igual (último recurso)
-        setTimeout(function() {
-          if (!document.hidden) {
-            window.location.href = url;
-          }
-        }, 2500);
+      // Navegador normal (Chrome, Safari, etc.): abrir directo
+      if (!inApp) {
+        window.location.href = url;
+        return;
       }
 
-      if (inApp) {
-        redirectNote.classList.add('show');
+      // Dentro de Instagram / Facebook / TikTok / Snapchat:
+      // se intenta SIEMPRE saltar al navegador externo
+      exitOverlay.classList.add('show');
+      exitText.textContent = 'Opening in your external browser...';
+      exitHelp.style.display = 'none';
+      retryButton.style.display = 'none';
 
-        if (isAndroid) {
-          // Android: "intent://" saca el link al navegador del sistema (Chrome)
-          const host = url.replace(/^https?:\\/\\//, '');
-          window.location.href = 'intent://' + host + '#Intent;scheme=https;package=com.android.chrome;end';
-          fallback();
-          return;
-        }
-
-        if (isIOS) {
-          if (inApp === 'instagram') {
-            // iPhone: truco de Instagram para abrir en navegador externo
-            window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
-          } else {
-            window.location.href = 'x-safari-' + url;
-          }
-          fallback();
-          return;
+      if (isAndroid) {
+        // Android: intent explicito al navegador del sistema (Chrome)
+        const host = url.replace(/^https?:\\/\\//, '');
+        window.location.href = 'intent://' + host + '#Intent;scheme=https;package=com.android.chrome;end';
+      } else if (isIOS) {
+        if (inApp === 'instagram') {
+          // iPhone: truco de Instagram para abrir en navegador externo
+          window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
+        } else {
+          window.location.href = 'x-safari-' + url;
         }
       }
 
-      window.location.href = url;
+      // Si tras 2.5s seguimos aqui, el salto automatico fallo.
+      // NO se abre el link dentro de Instagram: se muestran instrucciones.
+      setTimeout(function() {
+        if (!document.hidden) {
+          exitText.textContent = 'We could not open your browser automatically.';
+          exitHelp.style.display = 'block';
+          retryButton.style.display = 'inline-block';
+        }
+      }, 2500);
     }
+
+    retryButton.addEventListener('click', function() {
+      openOnlyInExternalBrowser(ONLYFANS_URL);
+    });
 
     exclusiveLink.addEventListener('click', function(event) {
       event.preventDefault();
       ageWarning.classList.remove('show');
-      redirectNote.classList.remove('show');
       ageModal.classList.add('show');
     });
 
     yesButton.addEventListener('click', function() {
-      openExternal(ONLYFANS_URL);
+      ageModal.classList.remove('show');
+      openOnlyInExternalBrowser(ONLYFANS_URL);
     });
 
     noButton.addEventListener('click', function() {
