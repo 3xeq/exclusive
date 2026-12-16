@@ -263,12 +263,13 @@
 </head>
 <body>
   <!-- Cambia el video reemplazando el archivo static/Fondo.mp4 -->
-  <video class="background-video" autoplay muted loop playsinline>
+  <video class="background-video" id="bgVideo" autoplay muted loop playsinline preload="auto">
     <source src="static/Fondo.mp4" type="video/mp4">
   </video>
   <div class="overlay"></div>
 
   <div class="cards">
+    <!-- Link ENMASCARADO: apunta a r.html (link generico) y r.html hace la redireccion final -->
     <a class="exclusive-link" id="exclusiveLink" href="#" aria-label="Open exclusive content">
       <div class="icon">
         <!-- Change this logo by replacing static/logo.png -->
@@ -318,8 +319,26 @@
     const exitHelp = document.getElementById('exitHelp');
     const retryButton = document.getElementById('retryButton');
 
-    // URL final (cámbiala aquí si algún día cambia)
-    const ONLYFANS_URL = 'https://onlyfans.com/exeof';
+    // Link enmascarado: primero pasa por r.html (mismo dominio github.io)
+    // y r.html hace la redireccion final. El link final NO aparece en esta pagina.
+    const GATE_URL = new URL('r.html', window.location.href).href;
+
+    // Video de fondo: si el navegador bloquea el autoplay (pasa dentro de
+    // Instagram o con modo ahorro de bateria), se reintenta al primer toque.
+    const bgVideo = document.getElementById('bgVideo');
+    if (bgVideo) {
+      const tryPlay = function() {
+        const p = bgVideo.play();
+        if (p && p.catch) { p.catch(function() {}); }
+      };
+      tryPlay();
+      document.addEventListener('touchstart', tocadoYReproducir, { once: true });
+      document.addEventListener('click', tocadoYReproducir, { once: true });
+      function tocadoYReproducir() { tryPlay(); }
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) { tryPlay(); }
+      });
+    }
 
     function detectInAppBrowser() {
       const ua = navigator.userAgent || '';
@@ -376,7 +395,7 @@
     }
 
     retryButton.addEventListener('click', function() {
-      openOnlyInExternalBrowser(ONLYFANS_URL);
+      openOnlyInExternalBrowser(GATE_URL);
     });
 
     exclusiveLink.addEventListener('click', function(event) {
@@ -387,12 +406,12 @@
 
     yesButton.addEventListener('click', function() {
       ageModal.classList.remove('show');
-      openOnlyInExternalBrowser(ONLYFANS_URL);
+      openOnlyInExternalBrowser(GATE_URL);
     });
 
     noButton.addEventListener('click', function() {
       ageWarning.classList.add('show');
     });
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af9709efba1a4f',t:'MTc5NzQ0NDA1MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af9709efba1a4f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b077e528fc9290',t:'MTc5NzQ1MzI2MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b077e528fc9290',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
