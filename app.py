@@ -45,16 +45,24 @@ HTML = """
     }
 
     .cards {
+      width: 100%;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 48px;
       flex-wrap: wrap;
       padding: 24px;
+      text-align: center;
     }
 
     .card-link,
     .exclusive-link {
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
       color: inherit;
       text-align: center;
@@ -64,7 +72,7 @@ HTML = """
     .card-link:hover,
     .exclusive-link:hover {
       transform: scale(1.06);
-      filter: drop-shadow(0 0 22px rgba(255, 0, 150, 0.75));
+      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.9));
     }
 
     .icon {
@@ -95,7 +103,7 @@ HTML = """
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 2px;
-      text-shadow: 0 4px 20px rgba(255, 0, 150, 0.85), 0 3px 18px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 3px 18px rgba(0, 0, 0, 0.9);
     }
 
 
@@ -186,6 +194,18 @@ HTML = """
       display: block;
     }
 
+    .redirect-note {
+      display: none;
+      margin-top: 16px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .redirect-note.show {
+      display: block;
+    }
+
 
     @media (max-width: 600px) {
       body {
@@ -194,7 +214,10 @@ HTML = """
 
       .cards {
         width: 100%;
+        min-height: 100vh;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
         gap: 28px;
         padding: 18px;
       }
@@ -202,11 +225,12 @@ HTML = """
       .card-link,
       .exclusive-link {
         width: 100%;
+        max-width: 260px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 0 18px;
+        padding: 0;
       }
 
       .icon {
@@ -285,6 +309,7 @@ HTML = """
         <button class="modal-button no-button" id="noButton" type="button">No</button>
       </div>
       <div class="age-warning" id="ageWarning">You must be 18 or older to continue.</div>
+      <div class="redirect-note" id="redirectNote">Opening in your browser...</div>
     </div>
   </div>
 
@@ -292,17 +317,73 @@ HTML = """
     const exclusiveLink = document.getElementById('exclusiveLink');
     const ageModal = document.getElementById('ageModal');
     const ageWarning = document.getElementById('ageWarning');
+    const redirectNote = document.getElementById('redirectNote');
     const yesButton = document.getElementById('yesButton');
     const noButton = document.getElementById('noButton');
+
+    // URL final de OnlyFans (cámbiala aquí si algún día cambia)
+    const ONLYFANS_URL = 'https://onlyfans.com/exeof';
+
+    function detectInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      if (/Instagram/i.test(ua)) return 'instagram';
+      if (/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) return 'facebook';
+      if (/TikTok|musical_ly/i.test(ua)) return 'tiktok';
+      if (/Snapchat/i.test(ua)) return 'snapchat';
+      return '';
+    }
+
+    // Abre el link en el navegador REAL del teléfono (no en el interno de Instagram)
+    function openExternal(url) {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const inApp = detectInAppBrowser();
+
+      function fallback() {
+        // Si no se pudo salir de la app, abre el link igual (último recurso)
+        setTimeout(function() {
+          if (!document.hidden) {
+            window.location.href = url;
+          }
+        }, 2500);
+      }
+
+      if (inApp) {
+        redirectNote.classList.add('show');
+
+        if (isAndroid) {
+          // Android: "intent://" saca el link al navegador del sistema (Chrome)
+          const host = url.replace(/^https?:\\/\\//, '');
+          window.location.href = 'intent://' + host + '#Intent;scheme=https;package=com.android.chrome;end';
+          fallback();
+          return;
+        }
+
+        if (isIOS) {
+          if (inApp === 'instagram') {
+            // iPhone: truco de Instagram para abrir en navegador externo
+            window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
+          } else {
+            window.location.href = 'x-safari-' + url;
+          }
+          fallback();
+          return;
+        }
+      }
+
+      window.location.href = url;
+    }
 
     exclusiveLink.addEventListener('click', function(event) {
       event.preventDefault();
       ageWarning.classList.remove('show');
+      redirectNote.classList.remove('show');
       ageModal.classList.add('show');
     });
 
     yesButton.addEventListener('click', function() {
-      window.location.href = exclusiveLink.dataset.url;
+      openExternal(ONLYFANS_URL);
     });
 
     noButton.addEventListener('click', function() {
@@ -317,6 +398,10 @@ HTML = """
 @app.route("/")
 def home():
     return render_template_string(HTML)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
 
 
 if __name__ == "__main__":
