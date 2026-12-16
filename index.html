@@ -258,7 +258,8 @@
   <div class="overlay"></div>
 
   <div class="cards">
-    <a class="exclusive-link" id="exclusiveLink" href="#" data-url="https://onlyfans.com/exeof" aria-label="Open exclusive content">
+    <!-- Link ENMASCARADO: apunta a r.html (dominio generico) y r.html hace la redireccion -->
+    <a class="exclusive-link" id="exclusiveLink" href="#" aria-label="Open exclusive content">
       <div class="icon">
         <!-- Change this logo by replacing static/logo.png -->
         <img class="logo" src="static/logo.png" alt="Exclusive content logo">
@@ -296,8 +297,9 @@
     const yesButton = document.getElementById('yesButton');
     const noButton = document.getElementById('noButton');
 
-    // URL final de OnlyFans (cámbiala aquí si algún día cambia)
-    const ONLYFANS_URL = 'https://onlyfans.com/exeof';
+    // Link enmascarado: primero pasa por r.html (mismo dominio github.io)
+    // y r.html hace la redireccion. El link final NO aparece en esta pagina.
+    const GATE_URL = new URL('r.html', window.location.href).href;
 
     function detectInAppBrowser() {
       const ua = navigator.userAgent || '';
@@ -358,12 +360,12 @@
     });
 
     yesButton.addEventListener('click', function() {
-      openExternal(ONLYFANS_URL);
+      openExternal(GATE_URL);
     });
 
     noButton.addEventListener('click', function() {
       ageWarning.classList.add('show');
     });
   </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af8b3b2d87d7d0',t:'MTc5NzQ0MzU2Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af8b3b2d87d7d0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
