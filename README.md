@@ -126,3 +126,26 @@ The image for this card must be placed here:
 ```text
 static/logox.png
 ```
+
+
+## Centering and glow
+
+Both cards are centered on desktop and mobile. The hover/glow effect was changed to white.
+
+## Abrir SOLO en navegador externo (nada de navegador interno de Instagram)
+
+El boton de contenido exclusivo NUNCA abre el link dentro del navegador interno de Instagram:
+
+- **Android:** al pulsar "Yes", usa `intent://` para saltar directamente a Chrome (navegador del sistema).
+- **iPhone:** usa `instagram://extbrowser/?url=...` para abrir en Safari / navegador externo.
+- **Si el salto automatico falla:** NO se abre el link dentro de Instagram. Aparece un aviso con instrucciones: tocar el menu (los tres puntos) arriba en Instagram y elegir "Open in browser", con un boton "Open in browser" para reintentar.
+- La logica esta en la funcion `openOnlyInExternalBrowser()` dentro del `<script>` (en `app.py` y en `index.html`).
+
+La URL final se cambia en esta linea (en ambos archivos):
+
+```javascript
+const ONLYFANS_URL = 'https://onlyfans.com/exeof';
+```
+
+static/logox.png
+```
